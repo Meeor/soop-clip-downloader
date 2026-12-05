@@ -1,0 +1,16 @@
+<Application x:Class="Soop.App"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Application.Resources>
+  <Style TargetType="Control"><Setter Property="FontFamily" Value="Malgun Gothic"/></Style>
+  <Style TargetType="Button">
+   <Setter Property="FontFamily" Value="Malgun Gothic"/><Setter Property="Padding" Value="13,6"/>
+   <Setter Property="MinHeight" Value="34"/><Setter Property="Background" Value="#F1F5F9"/>
+   <Setter Property="BorderBrush" Value="#CCD9E6"/><Setter Property="Foreground" Value="#162D46"/>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="FontFamily" Value="Malgun Gothic"/><Setter Property="Padding" Value="8,5"/>
+   <Setter Property="BorderBrush" Value="#CCD9E6"/>
+  </Style>
+ </Application.Resources>
+</Application>

@@ -1,0 +1,81 @@
+<Window x:Class="Soop.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="SOOP Clip Downloader" Width="820" Height="680" MinWidth="610" MinHeight="570"
+ WindowStartupLocation="CenterScreen" FontFamily="Malgun Gothic" Background="#EDF2F8" Foreground="#162D46">
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+  <Border Background="#112A43" Padding="24,16">
+   <DockPanel LastChildFill="True">
+    <Button DockPanel.Dock="Right" Click="OpenSettings" Content="설정" Margin="12,0,0,0" VerticalAlignment="Center"/>
+    <TextBlock Text="SOOP Clip Downloader" FontSize="25" FontWeight="SemiBold" Foreground="White"/>
+   </DockPanel>
+  </Border>
+  <Grid Grid.Row="1" Margin="22,16,22,14">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Border Background="White" BorderBrush="#DCE5EF" BorderThickness="1" CornerRadius="10" Padding="15">
+    <StackPanel>
+     <WrapPanel>
+      <CheckBox x:Name="Direct" Content="직접 입력" Margin="0,0,23,0" VerticalAlignment="Center" Checked="ModeChanged" Unchecked="ModeChanged"/>
+      <CheckBox x:Name="ParallelMode" Content="병렬 다운로드" VerticalAlignment="Center" Checked="ModeChanged" Unchecked="ModeChanged"/>
+      <CheckBox x:Name="KeepBeginning" Content="잘라내지 않기" Margin="23,0,0,0" VerticalAlignment="Center"
+       ToolTip="링크에 재생 시작 시간이 있어도 영상 전체를 저장합니다." Checked="StoreSettings" Unchecked="StoreSettings"/>
+     </WrapPanel>
+     <TextBlock x:Name="ModeHelp" TextWrapping="Wrap" Foreground="#475D73" Margin="0,8,0,6"/>
+     <TextBox x:Name="Single" AutomationProperties.Name="클립 링크" Visibility="Collapsed"/>
+     <TextBox x:Name="Multi" AutomationProperties.Name="클립 링크 여러 개" Visibility="Collapsed" Height="76" AcceptsReturn="True"
+      VerticalScrollBarVisibility="Auto" TextChanged="UpdateInputCount" DataObject.Pasting="PasteIntoMulti"/>
+     <StackPanel x:Name="Collected" Visibility="Collapsed">
+      <ListBox x:Name="CollectedList" AutomationProperties.Name="수집 링크" Height="66" DisplayMemberPath="Display" BorderBrush="#CCD9E6"/>
+      <DockPanel Margin="0,4,0,0">
+       <Button DockPanel.Dock="Right" Content="목록 비우기" Click="ClearCollected"/>
+       <Button DockPanel.Dock="Right" Content="선택 제거" Click="RemoveCollected" Margin="0,0,6,0"/>
+       <TextBlock x:Name="CollectedCount" VerticalAlignment="Center"/>
+      </DockPanel>
+     </StackPanel>
+     <TextBlock x:Name="InputCount" Visibility="Collapsed" Margin="0,4,0,0" Foreground="#475D73"/>
+     <Grid Margin="0,10,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="145"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="화질" VerticalAlignment="Center" Margin="0,0,8,0"/>
+      <ComboBox Grid.Column="1" x:Name="QualityBox" AutomationProperties.Name="화질" MinHeight="33" FontFamily="Malgun Gothic" SelectionChanged="StoreSettings">
+       <ComboBoxItem Content="최고 화질(자동)"/><ComboBoxItem Content="원본"/><ComboBoxItem Content="720p"/><ComboBoxItem Content="540p"/>
+      </ComboBox>
+      <TextBlock Grid.Column="2" Text="저장 폴더" VerticalAlignment="Center" Margin="12,0,8,0"/>
+      <TextBox Grid.Column="3" x:Name="DirectoryBox" AutomationProperties.Name="저장 폴더" AutomationProperties.AutomationId="OutputFolder" TextChanged="StoreSettings" VerticalContentAlignment="Center"/>
+      <Button Grid.Column="4" Content="찾아보기" Click="Browse" Margin="6,0,0,0"/>
+     </Grid>
+     <DockPanel Margin="0,10,0,0">
+      <Button DockPanel.Dock="Right" x:Name="SubmitButton" Width="142" Content="링크 다운로드" Click="Submit" Background="#1268C5" Foreground="White" BorderBrush="#1268C5" FontWeight="SemiBold"/>
+      <TextBlock x:Name="Notice" Text="저장 권한이 있는 콘텐츠만 다운로드하세요." Foreground="#475D73" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+     </DockPanel>
+    </StackPanel>
+   </Border>
+   <DockPanel Grid.Row="1" Margin="0,12,0,0">
+    <TextBlock DockPanel.Dock="Top" Text="다운로드 목록" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,6"/>
+    <DataGrid x:Name="JobsGrid" AutomationProperties.Name="다운로드 목록" AutoGenerateColumns="False" IsReadOnly="True"
+      SelectionMode="Single" SelectionChanged="JobSelected" HeadersVisibility="Column" BorderBrush="#DCE5EF"
+      Background="White" RowBackground="White" AlternatingRowBackground="#F3F6FB" GridLinesVisibility="None">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="클립" Binding="{Binding Title}" Width="2*"/>
+      <DataGridTextColumn Header="화질" Binding="{Binding Quality}" Width=".7*"/>
+      <DataGridTextColumn Header="상태" Binding="{Binding Status}" Width="1.4*"/>
+      <DataGridTextColumn Header="주소 조회" Binding="{Binding LookupTime}" Width="1*"/>
+      <DataGridTextColumn Header="진행" Binding="{Binding Progress}" Width="1*"/>
+      <DataGridTextColumn Header="속도" Binding="{Binding Speed}" Width=".9*"/>
+     </DataGrid.Columns>
+    </DataGrid>
+   </DockPanel>
+   <StackPanel Grid.Row="2" Margin="0,7,0,0">
+    <TextBlock x:Name="Details" AutomationProperties.AutomationId="LookupDetails" MinHeight="18" TextTrimming="CharacterEllipsis" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}" Foreground="#425971"/>
+    <DockPanel Margin="0,5,0,0">
+     <WrapPanel DockPanel.Dock="Right">
+      <Button x:Name="JobAction" Content="작업 취소" Click="SelectedAction" IsEnabled="False" Margin="0,0,5,0"/>
+      <Button Content="완료 목록 정리" Click="ClearCompleted" Margin="0,0,5,0"/>
+      <Button Content="폴더 열기" Click="OpenOutput"/>
+     </WrapPanel>
+     <TextBlock x:Name="Summary" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#425971" Margin="0,0,12,0"/>
+    </DockPanel>
+   </StackPanel>
+  </Grid>
+ </Grid>
+</Window>
